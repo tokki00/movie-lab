@@ -1,0 +1,8 @@
+{
+  "name": "movie-lab",
+  "private": true,
+  "dependencies": {
+    "echarts": "6.1.0",
+    "echarts-gl": "2.1.0"
+  }
+}

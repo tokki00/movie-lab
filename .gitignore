@@ -1,0 +1,5 @@
+.env
+.env.*
+old/
+dist/
+node_modules/

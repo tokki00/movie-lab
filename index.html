@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>영화마을</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%224%22%20y%3D%2228%22%20width%3D%2256%22%20height%3D%2230%22%20rx%3D%224%22%20fill%3D%22%23fff%22%2F%3E%3Crect%20x%3D%224%22%20y%3D%2228%22%20width%3D%2256%22%20height%3D%2210%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2028h7l-6%2010h-7z%22%20fill%3D%22%23e71a0f%22%2F%3E%3Cpath%20d%3D%22M24%2028h7l-6%2010h-7z%22%20fill%3D%22%23e71a0f%22%2F%3E%3Cpath%20d%3D%22M38%2028h7l-6%2010h-7z%22%20fill%3D%22%23e71a0f%22%2F%3E%3Cpath%20d%3D%22M52%2028h7l-6%2010h-7z%22%20fill%3D%22%23e71a0f%22%2F%3E%3Cg%20transform%3D%22rotate(-14%206%2026)%22%3E%3Crect%20x%3D%224%22%20y%3D%2215%22%20width%3D%2256%22%20height%3D%2211%22%20rx%3D%222%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M10%2015.5h7l-6%2010h-7z%22%20fill%3D%22%23e71a0f%22%2F%3E%3Cpath%20d%3D%22M24%2015.5h7l-6%2010h-7z%22%20fill%3D%22%23e71a0f%22%2F%3E%3Cpath%20d%3D%22M38%2015.5h7l-6%2010h-7z%22%20fill%3D%22%23e71a0f%22%2F%3E%3Cpath%20d%3D%22M52%2015.5h7l-6%2010h-7z%22%20fill%3D%22%23e71a0f%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M12%2045h40M12%2051h24%22%20stroke%3D%22%23222%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { color-scheme:dark; --red:#e71a0f; --bg:#000; --ink:#f2f2f2; --gray:#a3a3a3; --line:#2c2c2c; }
+  * { box-sizing:border-box; accent-color:var(--red); }
+  [hidden] { display:none !important; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:400 15px/1.65 "Noto Sans KR", "Malgun Gothic", sans-serif; }
+  button, input { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  :focus-visible { outline:3px solid var(--red); outline-offset:3px; }
+  .wrap { width:min(1000px, 100% - 32px); margin:0 auto; }
+  h1, h2, h3 { margin:0; font-weight:700; letter-spacing:-.03em; word-break:keep-all; }
+
+  .top { border-bottom:3px solid var(--red); }
+  header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:18px 0; }
+  header h1 a { display:flex; align-items:center; gap:10px; color:inherit; text-decoration:none; }
+  header h1 svg { flex:none; }
+  header h1 { color:#fff; font-size:clamp(26px,6vw,34px); font-weight:900; letter-spacing:-.06em; }
+  form { display:flex; flex:0 1 320px; background:#141414; border:2px solid var(--red); border-radius:999px; padding:2px 4px 2px 16px; }
+  input { flex:1; min-width:0; background:none; border:0; outline:0; }
+  input:focus-visible { outline:0; }  /* 안쪽 네모 대신 바깥 둥근 박스를 흰색으로 표시 */
+  form:focus-within { border-color:#fff; }
+  form button { background:var(--red); color:#fff; border:0; border-radius:999px; padding:5px 18px; font-weight:700; }
+
+  /* 검은 띠 위의 대표 영화 */
+  /* 스크롤해도 배너가 위에 붙어 따라온다. 키보드로 고른 카드가 배너 밑에 숨지 않게 여백을 둔다 */
+  :root { --banner:clamp(230px, 38vh, 340px); }
+  html:has(#hero:not([hidden])) { scroll-padding-top:calc(var(--banner) + 12px); }
+  .band { position:sticky; top:0; z-index:5; background:#000; border-bottom:4px solid var(--red); box-shadow:0 8px 18px rgba(0,0,0,.6); }
+  .band:has(> [hidden]) { box-shadow:none; border:0; }
+  .screen { position:relative; width:min(1000px, 100%); margin:0 auto; height:var(--banner); overflow:hidden; color:#fff; isolation:isolate; }
+  /* 배너 켜고 끄기 */
+  #bannerSwitch { margin-left:auto; display:flex; align-items:center; gap:8px; background:none; border:1px solid var(--line); border-radius:999px; padding:4px 6px 4px 14px; font-size:13px; }
+  #bannerSwitch span { min-width:42px; border-radius:999px; background:var(--red); color:#fff; font-weight:700; padding:1px 8px; }
+  #bannerSwitch[aria-checked="false"] span { background:#444; }
+  html.banner-off .band { display:none; }
+  html.banner-off:has(#hero) { scroll-padding-top:0; }
+  #home { bottom:18px; }
+  #toTop { bottom:74px; }
+  #findButton { bottom:130px; }
+  #findForm { position:fixed; right:76px; bottom:130px; z-index:20; height:48px; width:min(340px, 100% - 92px); flex:none; align-items:center; background:#141414; box-shadow:0 6px 18px rgba(0,0,0,.7); }
+  #findButton, #toTop, #home { position:fixed; right:18px; z-index:20; width:48px; height:48px; border-radius:50%; border:1px solid rgba(255,255,255,.5); background:var(--red); color:#fff; font-size:22px; font-weight:700; box-shadow:0 6px 18px rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:0; }
+  #findButton:hover, #toTop:hover, #home:hover { border-color:#fff; }
+  .banner-toggle { position:absolute; top:10px; right:12px; z-index:2; width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.4); background:rgba(0,0,0,.5); color:#fff; font-size:11px; }
+
+  /* 무비차트 */
+  #heading { margin:36px 0 10px; font-size:28px; overflow-wrap:anywhere; }
+  nav { display:flex; gap:6px; overflow-x:auto; padding:0 0 12px; border-bottom:3px solid var(--line); }
+  nav button { flex:none; background:none; border:1px solid transparent; border-radius:999px; padding:5px 16px; color:var(--gray); font-weight:500; }
+  nav button[aria-current="true"] { background:var(--red); color:#fff; }
+  nav .rate { flex:none; border:1px solid var(--red); border-radius:999px; padding:5px 16px; color:var(--ink); font-weight:700; text-decoration:none; }
+  nav .rate:hover { background:var(--red); color:#fff; }
+  #filters { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  #filters button { background:none; border:1px solid var(--line); border-radius:999px; padding:3px 14px; font-size:13px; color:var(--gray); }
+  #filters #refresh { margin-left:auto; background:var(--red); border-color:var(--red); color:#fff; font-weight:700; }
+  #filters button[aria-pressed="true"] { border-color:var(--ink); color:var(--ink); }
+  #status { min-height:1.65em; margin:8px 0 12px; color:var(--gray); }
+  #grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(200px, 44%), 1fr)); gap:36px 26px; list-style:none; margin:0; padding:0; counter-reset:rank; }
+  #grid li { counter-increment:rank; display:flex; }
+  .card { display:flex; flex-direction:column; width:100%; padding:0; background:none; border:0; text-align:left; }
+  .badge { display:none; background:var(--red); color:#fff; text-align:center; font-weight:700; font-style:italic; border-radius:8px 8px 0 0; margin-bottom:-6px; position:relative; z-index:1; }
+  #grid.ranked .badge { display:block; }
+  #grid.ranked .badge:empty::before { content:"No." counter(rank); }
+  #grid.soon .badge { display:block; }
+  .poster { display:flex; align-items:center; justify-content:center; width:100%; aspect-ratio:2/3; overflow:hidden; background:#1c1c1c; border-radius:8px; color:var(--gray); }
+  .poster img { width:100%; height:100%; object-fit:cover; transition:transform .25s; }
+  .card:hover img { transform:scale(1.04); }
+  .card strong { display:block; margin-top:10px; font-size:17px; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere; }
+  .meta { display:flex; flex-wrap:wrap; gap:0 8px; font-size:13px; color:var(--gray); margin-bottom:10px; }
+  .meta b { color:var(--ink); white-space:nowrap; }
+  .meta b::after { content:""; display:inline-block; width:1px; height:11px; margin-left:8px; background:#555; }
+  .go { margin-top:auto; align-self:flex-start; background:var(--red); color:#fff; border-radius:4px; padding:5px 18px; font-size:13px; font-weight:700; }
+  #more { display:block; width:100%; margin:44px 0 0; background:#141414; border:1px solid var(--line); border-radius:4px; padding:12px; font-weight:700; }
+  #more:hover { border-color:var(--red); color:var(--red); }
+  button:disabled { opacity:.5; cursor:wait; }
+
+  /* 상세 창 */
+  dialog { width:min(860px, 100% - 24px); max-height:calc(100dvh - 24px); padding:0; overflow-y:auto; color:var(--ink); background:#111; border:0; border-top:5px solid var(--red); border-radius:6px; }
+  dialog::backdrop { background:rgba(0,0,0,.75); }
+  .close { position:sticky; top:10px; float:right; margin:10px 10px -52px 0; z-index:2; background:var(--red); color:#fff; border:0; border-radius:4px; padding:5px 16px; font-weight:700; }
+  .still { aspect-ratio:16/7; background:#222 center/cover; }
+  .player { padding-top:52px; background:#000; }  /* 닫기 버튼이 영상을 가리지 않게 */
+  .player iframe { display:block; width:100%; aspect-ratio:16/9; border:0; }
+  .info { padding:22px clamp(18px,4vw,40px) 34px; }
+  .info h2 { font-size:clamp(26px,4.5vw,34px); line-height:1.3; }
+  .info h3 { font-size:19px; margin:26px 0 8px; padding-bottom:6px; border-bottom:2px solid var(--line); }
+  .info p { margin:6px 0; }
+  .info a, .blocked { color:var(--red); }
+  .book { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px; }
+  .info .book a { color:var(--ink); border:1px solid var(--red); border-radius:4px; padding:8px 16px; font-weight:700; text-decoration:none; }
+  .info .book a:first-child, .info .book a:hover { background:var(--red); color:#fff; }
+  .watch { display:flex; gap:14px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); }
+  .watch b { flex:none; width:32px; }
+  .watch ul { display:flex; flex-wrap:wrap; gap:8px 16px; list-style:none; margin:0; padding:0; }
+  .watch li { display:flex; align-items:center; gap:7px; }
+  .watch img { width:28px; height:28px; border-radius:6px; }
+  .news { list-style:none; margin:0; padding:0; }
+  .news li { padding:10px 0; border-bottom:1px solid var(--line); overflow-wrap:anywhere; }
+  .news li > a { color:var(--ink); font-weight:700; }
+  .news p { display:-webkit-box; -webkit-line-clamp:2; line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .news .sub { display:flex; flex-wrap:wrap; gap:4px 14px; }
+  .sub { color:var(--gray); font-size:14px; }
+  .cast { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(220px,100%),1fr)); gap:12px; list-style:none; margin:0; padding:0; }
+  .cast li { display:flex; gap:12px; align-items:center; }
+  .cast .face { flex:none; width:52px; height:52px; border-radius:50%; object-fit:cover; background:#1c1c1c; }
+  footer { margin:70px auto 200px; padding-top:16px; border-top:1px solid var(--line); font-size:13px; color:var(--gray); }
+
+  @media (max-width:600px) { form { flex-basis:100%; } :root { --banner:240px; } }
+  @media (max-width:600px) { nav { flex-wrap:wrap; } }
+  /* 화면이 아주 낮으면(가로로 든 휴대폰) 고정하지 않는다 */
+  @media (max-height:560px) { .band { position:static; } html:has(#hero) { scroll-padding-top:0; } }
+  @media (prefers-reduced-motion:reduce) { * { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="top"><header class="wrap">
+  <h1><a href="/"><svg aria-hidden="true" width="42" height="42" viewBox="0 0 64 64"><rect x="4" y="28" width="56" height="30" rx="4" fill="#fff"/><rect x="4" y="28" width="56" height="10" fill="#fff"/><path d="M10 28h7l-6 10h-7z" fill="#e71a0f"/><path d="M24 28h7l-6 10h-7z" fill="#e71a0f"/><path d="M38 28h7l-6 10h-7z" fill="#e71a0f"/><path d="M52 28h7l-6 10h-7z" fill="#e71a0f"/><g transform="rotate(-14 6 26)"><rect x="4" y="15" width="56" height="11" rx="2" fill="#fff"/><path d="M10 15.5h7l-6 10h-7z" fill="#e71a0f"/><path d="M24 15.5h7l-6 10h-7z" fill="#e71a0f"/><path d="M38 15.5h7l-6 10h-7z" fill="#e71a0f"/><path d="M52 15.5h7l-6 10h-7z" fill="#e71a0f"/></g><path d="M12 45h40M12 51h24" stroke="#222" stroke-width="3" stroke-linecap="round"/></svg>영화마을</a></h1>
+  <button type="button" id="bannerSwitch" role="switch" aria-checked="true">배너 <span>ON</span></button>
+  <form id="search" role="search">
+    <input id="q" type="search" aria-label="영화 제목 검색" placeholder="영화 제목을 입력하세요" maxlength="100" autocomplete="off">
+    <button>검색</button>
+  </form>
+</header></div>
+
+<div class="band"><section id="hero" class="screen" hidden></section></div>
+
+<main class="wrap">
+  <h2 id="heading"></h2>
+  <nav aria-label="영화 목록">
+    <button data-list="popular">인기 영화</button>
+    <button data-list="now_playing">현재 상영작</button>
+    <button data-list="upcoming">개봉 예정작</button>
+    <button data-list="top_rated">평점 높은 영화</button>
+    <button data-list="recommend">추천영화</button>
+    <a class="rate" href="http://127.0.0.1:3100/#waveTitle">예매율 TOP 10</a>
+  </nav>
+  <div id="filters" role="group" aria-label="OTT 선택" hidden>
+    <button type="button" data-ott="0" aria-pressed="true">전체</button>
+    <button type="button" data-ott="1" aria-pressed="false">OTT 전체</button>
+    <button type="button" data-ott="netflix" aria-pressed="false">넷플릭스</button>
+    <button type="button" data-ott="tving" aria-pressed="false">티빙</button>
+    <button type="button" data-ott="wavve" aria-pressed="false">웨이브</button>
+    <button type="button" data-ott="watcha" aria-pressed="false">왓챠</button>
+    <button type="button" data-ott="disney" aria-pressed="false">디즈니+</button>
+    <button type="button" id="refresh">↻ 새로고침</button>
+  </div>
+  <p id="status" aria-live="polite"></p>
+  <ul id="grid"></ul>
+  <button id="more" hidden>영화 더 보기</button>
+</main>
+
+<footer class="wrap">영화 정보와 이미지는 TMDB에서, OTT 정보는 JustWatch에서 제공받습니다. This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+
+<button type="button" id="findButton" aria-label="검색" title="검색" aria-expanded="false" aria-controls="findForm"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
+<form id="findForm" role="search" hidden>
+  <input id="findInput" type="search" aria-label="영화 제목 검색" placeholder="영화 제목을 입력하세요" maxlength="100" autocomplete="off">
+  <button>검색</button>
+</form>
+<button type="button" id="toTop" aria-label="맨 위로" title="맨 위로">↑</button>
+<a id="home" href="/" aria-label="홈" title="홈"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg></a>
+
+<dialog id="modal" aria-label="영화 상세 정보">
+  <button class="close">닫기</button>
+  <div id="detail"></div>
+</dialog>
+
+<script src="/banner.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const IMG = "https://image.tmdb.org/t/p/";
+// TMDB 문자열은 모두 textContent 로 넣는다
+const el = (tag, props = {}, ...children) => {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter(Boolean));
+  return node;
+};
+const image = (path, size, props = {}) => el("img", { src: IMG + size + path, alt: "", loading: "lazy", ...props });
+const day = (date) => date ? date.replaceAll("-", ".") : "개봉일 미정";
+const score = (m) => m.votes ? `★ ${m.rating.toFixed(1)}` : "평점 없음";
+
+async function get(url) {
+  const res = await fetch(url).catch(() => null);
+  const data = await res?.json().catch(() => null);
+  if (!res?.ok || !data) throw new Error(data?.error || "서버에 연결하지 못했어요. node server.js 가 실행 중인지 확인해 주세요.");
+  return data;
+}
+
+// ── 목록과 검색
+let view = { list: "popular", q: "" };
+let ott = "0";
+const ottName = () => ott === "1" ? "OTT" : document.querySelector(`[data-ott="${ott}"]`).textContent;
+const ottNote = () => ott === "0" || view.list === "now_playing" ? ""
+  : view.list === "upcoming" ? ` ${ott === "1" ? "넷플릭스·디즈니+" : ottName()} 공개 예정 영화를 날짜순으로 보여줘요. 티빙·웨이브·왓챠는 예정 정보가 없어요.`
+  : ` 국내 ${ottName()} 구독으로 볼 수 있는 작품만 보여줘요.`;
+const pressOtt = () => { for (const o of document.querySelectorAll("#filters [data-ott]")) o.setAttribute("aria-pressed", String(o.dataset.ott === ott)); };
+const NO_SCHEDULE = ["tving", "wavve", "watcha"]; // 공개 예정 정보가 없는 서비스
+let next = 1;
+let request = 0; // 늦게 도착한 이전 응답은 버린다
+
+function card(m) {
+  const poster = el("span", { className: "poster" });
+  poster.append(m.poster ? image(m.poster, "w342", { alt: `${m.title} 포스터` }) : "포스터 없음");
+  // 개봉 예정작은 순위 대신 개봉까지 남은 날짜를 띠에 적는다
+  const days = view.list === "upcoming" && !view.q && m.date ? Math.ceil((Date.parse(m.date) - Date.now()) / 86400e3) : 0;
+  const button = el("button", { className: "card", type: "button" },
+    el("span", { className: "badge", textContent: view.q ? "" : view.list === "upcoming" ? (days > 0 ? `D-${days}` : "개봉 예정") : m.genre || "" }), poster,
+    el("strong", { textContent: m.title }),
+    el("span", { className: "meta" }, el("b", { textContent: score(m) }), el("span", { textContent: m.serviceName ? `${day(m.date)} ${m.serviceName} 공개${m.abroad ? " (해외 기준)" : ""}` : `${day(m.date)} 개봉` })),
+    el("span", { className: "go", textContent: "상세보기" }));
+  button.onclick = () => open(m.id);
+  // 마우스를 올리거나 키보드로 고르면 상단 배너도 그 영화로 바꾼다
+  button.onpointerenter = (e) => { if (e.pointerType === "mouse") preview(m); };
+  button.onfocus = () => preview(m);
+  button.onpointerleave = button.onblur = endPreview;
+  return el("li", {}, button);
+}
+
+let previewTimer;
+
+function preview(m) {
+  clearTimeout(previewTimer);
+  if ($("hero").hidden || !m.backdrop) return;
+  window.movieBanner?.hold(true); // 올려 둔 동안에는 다음 영화로 넘어가지 않는다
+  if (m.id === window.movieBanner?.current()) return;
+  // 스쳐 지나갈 때는 바꾸지 않고, 그림을 다 받은 뒤에 바꿔 검게 깜빡이지 않게 한다
+  previewTimer = setTimeout(() => {
+    const picture = new Image();
+    const mine = request;
+    previewTimer = picture;
+    picture.onload = () => { if (previewTimer === picture && mine === request) window.movieBanner?.show(m); };
+    picture.src = IMG + "w1280" + m.backdrop;
+  }, 150);
+}
+
+function endPreview() {
+  clearTimeout(previewTimer);
+  window.movieBanner?.hold(false);
+}
+
+// 배너에 돌아갈 영화: 지금 목록의 앞 다섯 편
+function hero(movies) {
+  $("hero").hidden = false;
+  window.movieBanner?.setList(movies);
+}
+
+async function load(reset) {
+  const mine = ++request;
+  if (reset) { next = 1; $("grid").replaceChildren(); $("more").hidden = true; }
+  $("status").textContent = view.list === "upcoming" && ott !== "0" && !view.q ? "공개 예정작을 모으는 중이에요. 처음에는 몇 초 걸려요…" : "영화를 불러오는 중이에요…";
+  $("more").disabled = true;
+  try {
+    const url = view.q ? `/api/search?q=${encodeURIComponent(view.q)}&page=${next}` : `/api/movies?list=${view.list}&page=${next}&ott=${view.list === "now_playing" ? "0" : ott}`;
+    const data = await get(url);
+    if (mine !== request) return;
+    // TMDB 는 페이지 사이에 같은 영화가 겹칠 수 있다
+    const shown = new Set([...$("grid").children].map((li) => li.dataset.id));
+    for (const m of data.movies) {
+      if (shown.has(String(m.id))) continue;
+      const item = card(m);
+      item.dataset.id = m.id;
+      $("grid").append(item);
+    }
+    if (reset && !view.q) {
+      const picks = data.movies.filter((m) => m.backdrop).slice(0, 5);
+      if (picks.length && window.movieBanner) hero(picks); else $("hero").hidden = true;
+    }
+    next = data.page + 1;
+    $("more").hidden = !data.more;
+    $("status").textContent = $("grid").children.length
+      ? (view.q ? "" : view.list === "recommend" ? `장르마다 한 편씩, 2000년 이후 개봉작 중 평가 1,000명 이상에서 평점이 가장 높은 영화를 골랐어요.${ottNote()}` : ottNote().trim())
+      : view.q ? "검색 결과가 없어요. 제목을 다르게 입력해 보세요."
+      : ott !== "0" && view.list !== "now_playing" ? "이 목록에는 선택한 OTT에서 볼 수 있는 영화가 없어요. '전체'를 눌러 보세요." : "지금은 보여줄 영화가 없어요.";
+  } catch (e) {
+    if (mine !== request) return;
+    $("status").textContent = e.message;
+    $("more").hidden = next === 1;
+  } finally {
+    if (mine === request) $("more").disabled = false;
+  }
+}
+
+function show(list, q = "") {
+  view = { list, q };
+  for (const b of document.querySelectorAll("nav button")) b.setAttribute("aria-current", String(!q && b.dataset.list === list));
+  $("heading").textContent = q ? `‘${q}’ 검색 결과` : "무비차트";
+  $("grid").className = q ? "" : list === "upcoming" ? "soon" : "ranked";
+  if (q) $("hero").hidden = true;
+  $("filters").hidden = Boolean(q) || list === "now_playing";
+  if (list === "upcoming" && NO_SCHEDULE.includes(ott)) ott = "0";
+  for (const b of document.querySelectorAll("#filters [data-ott]")) b.hidden = list === "upcoming" && NO_SCHEDULE.includes(b.dataset.ott);
+  pressOtt();
+  $("refresh").hidden = list !== "recommend";
+  load(true);
+}
+
+for (const b of document.querySelectorAll("nav button")) b.onclick = () => { $("q").value = ""; show(b.dataset.list); };
+$("search").onsubmit = (e) => { e.preventDefault(); show(view.list, $("q").value.trim()); };
+$("more").onclick = () => load(false);
+// 새 추천을 받아온 뒤에 카드를 바꾼다 (먼저 비우면 화면이 위로 튄다)
+const seen = new Set();
+$("refresh").onclick = async () => {
+  const mine = ++request;
+  for (const li of $("grid").children) seen.add(li.dataset.id);
+  $("refresh").disabled = true;
+  try {
+    const data = await get(`/api/movies?list=recommend&ott=${ott}&seen=${[...seen].slice(-200).join(",")}`);
+    if (mine !== request) return;
+    $("grid").replaceChildren(...data.movies.map((m) => {
+      const item = card(m);
+      item.dataset.id = m.id;
+      return item;
+    }));
+    $("status").textContent = `장르마다 평점 상위권에서 다른 영화를 골랐어요.${ottNote()}`;
+  } catch (e) {
+    if (mine === request) $("status").textContent = e.message;
+  } finally {
+    $("refresh").disabled = false;
+  }
+};
+for (const b of document.querySelectorAll("#filters [data-ott]")) b.onclick = () => {
+  ott = b.dataset.ott;
+  pressOtt();
+  load(true);
+};
+
+// ── 예고편: 재생이 막히면(퍼가기 제한, 삭제 등) YouTube 원본 링크로 안내한다
+let youtubeApi;
+const loadYoutubeApi = () => youtubeApi ||= new Promise((resolve) => {
+  window.onYouTubeIframeAPIReady = () => resolve(window.YT);
+  document.head.append(el("script", { src: "https://www.youtube.com/iframe_api" }));
+});
+
+function trailerParts(t) {
+  if (!t) return { info: [el("h3", { textContent: "예고편" }), el("p", { textContent: "TMDB에 등록된 공식 한국어·영어 예고편이 없어요." })] };
+  const frame = el("iframe", {
+    src: `https://www.youtube.com/embed/${t.key}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`,
+    title: t.name, allow: "autoplay; encrypted-media; picture-in-picture; fullscreen", allowFullscreen: true,
+    referrerPolicy: "strict-origin-when-cross-origin",
+  });
+  const blocked = el("p", { className: "blocked", hidden: true, textContent: "이 영상은 여기에서 재생할 수 없어요. 아래 원본 링크로 봐 주세요." });
+  const link = el("a", { href: `https://www.youtube.com/watch?v=${t.key}`, target: "_blank", rel: "noopener noreferrer", textContent: "YouTube에서 원본 보기" });
+  const kind = `${t.english ? "영어" : "한국어"} 공식 ${t.teaser ? "티저" : "예고편"}`;
+  return {
+    player: el("div", { className: "player" }, frame),
+    info: [blocked, el("p", { className: "sub" }, `${kind}. 화면에 재생 제한 안내가 뜨면 `, link)],
+    watch: () => loadYoutubeApi().then((YT) => {
+      if (frame.isConnected) new YT.Player(frame, { events: { onError: () => { blocked.hidden = false; } } });
+    }),
+  };
+}
+
+// ── 상세 창의 OTT 제공 정보: 구독·대여·구매
+function watchParts(watch) {
+  const row = (label, list) => el("div", { className: "watch" }, el("b", { textContent: label }),
+    list.length
+      ? el("ul", {}, ...list.map((p) => el("li", {}, p.logo && image(p.logo, "w45"), el("span", { textContent: p.name }))))
+      : el("span", { className: "sub", textContent: "제공 정보 없음" }));
+  return [
+    el("h3", { textContent: "한국 OTT 제공 정보" }),
+    row("구독", watch.flatrate), row("대여", watch.rent), row("구매", watch.buy),
+    el("p", { className: "sub" }, "출처: ",
+      el("a", { href: "https://www.justwatch.com/kr", target: "_blank", rel: "noopener noreferrer", textContent: "JustWatch" }),
+      ". 실제 제공 여부와 가격은 서비스에서 확인해 주세요. ",
+      el("a", { href: watch.link, target: "_blank", rel: "noopener noreferrer", textContent: "TMDB에서 보기" })),
+  ];
+}
+
+// ── 영화 뉴스 3개: 실패해도 상세 창의 다른 내용은 그대로 둔다
+const newsDate = (iso) => iso ? new Date(iso).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }) : "";
+
+async function fillNews(title, box) {
+  const note = (text) => box.replaceChildren(el("p", { className: "sub", textContent: text }));
+  note("뉴스를 불러오는 중이에요…");
+  try {
+    const { items } = await get(`/api/news?title=${encodeURIComponent(title)}`);
+    if (!items.length) return note("이 영화를 다룬 최신 뉴스를 찾지 못했어요.");
+    box.replaceChildren(el("ul", { className: "news" }, ...items.map((n) => el("li", {},
+      el("a", { href: n.link, target: "_blank", rel: "noopener noreferrer", textContent: n.title }),
+      el("p", { textContent: n.description }),
+      el("div", { className: "sub" }, el("span", { textContent: n.press }), el("span", { textContent: newsDate(n.date) }),
+        el("a", { href: n.link, target: "_blank", rel: "noopener noreferrer", textContent: "원문 보기" }))))),
+      el("p", { className: "sub", textContent: "네이버 뉴스 검색 결과이며, 설명은 기사 요약입니다." }));
+  } catch (e) {
+    note("지금은 뉴스를 불러올 수 없어요. 상세 창을 다시 열면 다시 시도해요.");
+  }
+}
+
+// ── 예매: 극장 사이트는 영화를 지정하는 주소가 없어 예매 화면으로 연결하고, 영화별 상영시간은 네이버 검색으로 찾는다
+function bookParts(m) {
+  const link = (href, textContent) => el("a", { href, textContent, target: "_blank", rel: "noopener noreferrer" });
+  const age = (Date.now() - Date.parse(m.date)) / 86400e3; // 개봉일이 없으면 NaN
+  const note = age < 0 ? "아직 개봉 전이라 예매가 열리지 않았을 수 있어요."
+    : age > 90 ? "개봉한 지 석 달이 넘어 지금은 상영하지 않을 수 있어요." : "";
+  return [
+    el("div", { className: "book" },
+      link(`https://search.naver.com/search.naver?query=${encodeURIComponent(`영화 ${m.title} 예매`)}`, "이 영화 예매하기"),
+      link("https://cgv.co.kr/cnm/movieBook", "CGV"),
+      link("https://www.lottecinema.co.kr/NLCHS/Ticketing", "롯데시네마"),
+      link("https://www.megabox.co.kr/booking", "메가박스")),
+    el("p", { className: "sub", textContent: `${note} "이 영화 예매하기"는 네이버 검색으로, 극장 버튼은 각 극장 예매 화면으로 새 창에서 열려요.`.trim() }),
+  ];
+}
+
+// ── 상세 창: 예고편, 줄거리, 감독, 배우
+let opened = 0;
+
+async function open(id) {
+  const mine = ++opened;
+  $("detail").replaceChildren(el("div", { className: "info" }, el("p", { textContent: "상세 정보를 불러오는 중이에요…" })));
+  if (!$("modal").open) $("modal").showModal();
+  try {
+    const m = await get(`/api/movie/${id}`);
+    if (mine !== opened) return;
+    const still = el("div", { className: "still" });
+    if (m.backdrop) still.style.backgroundImage = `url(${IMG}w1280${m.backdrop})`;
+    const facts = [day(m.date), m.runtime && `${m.runtime}분`, m.genres.join(", "), score(m)].filter(Boolean);
+    const video = trailerParts(m.trailer);
+    const newsBox = el("div");
+    fillNews(m.title, newsBox);
+    $("detail").replaceChildren(video.player || still, el("div", { className: "info" },
+      el("h2", { textContent: m.title }),
+      m.original !== m.title && el("p", { className: "sub", textContent: m.original }),
+      el("p", { className: "sub", textContent: facts.join(" / ") }),
+      m.tagline && el("p", { textContent: m.tagline }),
+      ...bookParts(m),
+      ...video.info,
+      el("h3", { textContent: "줄거리" }),
+      el("p", { textContent: m.overview || "아직 등록된 줄거리가 없어요." }),
+      m.english && el("p", { className: "sub", textContent: "한국어 줄거리가 없어 영어 원문을 보여드려요." }),
+      ...watchParts(m.watch),
+      el("h3", { textContent: "감독" }),
+      el("p", { textContent: m.directors.join(", ") || "감독 정보가 없어요." }),
+      el("h3", { textContent: "배우" }),
+      m.cast.length
+        ? el("ul", { className: "cast" }, ...m.cast.map((c) => el("li", {},
+            c.photo ? image(c.photo, "w185", { className: "face" }) : el("span", { className: "face" }),
+            el("div", {}, el("div", { textContent: c.name }), el("div", { className: "sub", textContent: c.role ? `${c.role} 역` : "" })))))
+        : el("p", { textContent: "배우 정보가 없어요." }),
+      el("h3", { textContent: "최신 뉴스" }),
+      newsBox));
+    video.watch?.();
+  } catch (e) {
+    if (mine !== opened) return;
+    $("detail").replaceChildren(el("div", { className: "info" }, el("p", { textContent: e.message })));
+  }
+}
+
+$("modal").querySelector(".close").onclick = () => $("modal").close();
+$("modal").onclick = (e) => { if (e.target === $("modal")) $("modal").close(); }; // 바깥을 누르면 닫기
+$("modal").onclose = () => { opened++; $("detail").replaceChildren(); }; // 닫으면 영상도 멈춘다
+
+// 배너 ON/OFF. 고른 상태는 이 브라우저에 기억한다
+function setBanner(on) {
+  document.documentElement.classList.toggle("banner-off", !on);
+  $("bannerSwitch").setAttribute("aria-checked", String(on));
+  $("bannerSwitch").querySelector("span").textContent = on ? "ON" : "OFF";
+  try { localStorage.setItem("banner", on ? "on" : "off"); } catch { /* 저장이 막혀도 전환은 된다 */ }
+}
+$("bannerSwitch").onclick = () => setBanner($("bannerSwitch").getAttribute("aria-checked") !== "true");
+try { if (localStorage.getItem("banner") === "off") setBanner(false); } catch {}
+
+$("toTop").onclick = () => scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+
+// 떠 있는 검색 버튼: 누르면 검색창이 열리고, 다시 누르거나 Esc 를 누르면 닫힌다
+function openFind(open) {
+  $("findForm").hidden = !open;
+  $("findButton").setAttribute("aria-expanded", String(open));
+  if (open) $("findInput").focus();
+}
+$("findButton").onclick = () => openFind($("findForm").hidden);
+$("findForm").onkeydown = (e) => { if (e.key === "Escape") { openFind(false); $("findButton").focus(); } };
+$("findForm").onsubmit = (e) => {
+  e.preventDefault();
+  const word = $("findInput").value.trim();
+  if (!word) return $("findInput").focus();
+  $("q").value = word; // 상단 검색창에도 같은 말을 보여준다
+  openFind(false);
+  show(view.list, word);
+  scrollTo(0, 0);
+};
+
+document.addEventListener("open-movie", (e) => open(e.detail));
+
+const wanted = location.hash.slice(1);
+show(["popular", "now_playing", "upcoming", "top_rated", "recommend"].includes(wanted) ? wanted : "popular");
+</script>
+</body>
+</html>
